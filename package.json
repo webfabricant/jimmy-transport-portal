@@ -1,0 +1,24 @@
+{
+  "name": "jimmy-transport-portal",
+  "version": "1.0.0",
+  "description": "Vehicle Walk-Around Safety & Inspection Portal with 3-Month Data Retention",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "transport",
+    "vehicle-inspection",
+    "walk-around-check",
+    "pre-trip",
+    "post-trip",
+    "fleet-management"
+  ],
+  "author": "Jimmy Transport",
+  "license": "ISC"
+}
+
