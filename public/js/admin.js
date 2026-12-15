@@ -553,8 +553,21 @@ const AdminView = {
   },
 
   // Add Driver Modal
-  openAddDriverModal() {
+  async openAddDriverModal() {
     const modalContainer = document.getElementById('admin-modal-container');
+    let vehicles = [];
+    try {
+      const vData = await API.getVehicles();
+      vehicles = vData.vehicles || [];
+    } catch (e) {
+      console.error('Failed to load vehicles for dropdown:', e);
+    }
+
+    const vehicleOptions = vehicles.map(v => {
+      const label = v.make_model ? `${v.registration} — ${v.make_model}` : v.registration;
+      return `<option value="${v.registration}">${label}</option>`;
+    }).join('');
+
     modalContainer.innerHTML = `
       <div class="modal-overlay" onclick="if(event.target === this) AdminView.closeModal()">
         <div class="modal-dialog" style="max-width: 520px;">
@@ -598,7 +611,12 @@ const AdminView = {
 
               <div class="form-group">
                 <label class="form-label">Default Assigned Vehicle</label>
-                <input type="text" class="form-input" id="new-driver-vehicle" placeholder="e.g. JT-01-VAN or JT-02-HGV" />
+                <select class="form-select" id="new-driver-vehicle" onchange="AdminView.handleDriverVehicleSelect(this.value)">
+                  <option value="">-- Unassigned --</option>
+                  ${vehicleOptions}
+                  <option value="__other__">+ Enter Custom Registration</option>
+                </select>
+                <input type="text" class="form-input" id="new-driver-vehicle-custom" placeholder="e.g. AB12 CDE" style="display: none; margin-top: 0.5rem;" />
               </div>
             </div>
             <div class="modal-footer">
@@ -609,6 +627,18 @@ const AdminView = {
         </div>
       </div>
     `;
+  },
+
+  handleDriverVehicleSelect(val) {
+    const customInput = document.getElementById('new-driver-vehicle-custom');
+    if (!customInput) return;
+    if (val === '__other__') {
+      customInput.style.display = 'block';
+      customInput.focus();
+    } else {
+      customInput.style.display = 'none';
+      customInput.value = '';
+    }
   },
 
   async submitAddDriver(e) {
@@ -624,7 +654,10 @@ const AdminView = {
     const password = document.getElementById('new-driver-password').value;
     const phone = document.getElementById('new-driver-phone').value;
     const licenseNumber = document.getElementById('new-driver-license').value;
-    const assignedVehicle = document.getElementById('new-driver-vehicle').value;
+    const vehicleSelectVal = document.getElementById('new-driver-vehicle').value;
+    const assignedVehicle = vehicleSelectVal === '__other__'
+      ? document.getElementById('new-driver-vehicle-custom').value
+      : vehicleSelectVal;
 
     try {
       await API.addDriver({
