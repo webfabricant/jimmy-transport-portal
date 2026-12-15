@@ -169,7 +169,8 @@ const server = http.createServer(async (req, res) => {
         return sendJSON(res, 400, { error: 'Username and password are required' });
       }
 
-      const user = db.prepare('SELECT * FROM users WHERE username = ? COLLATE NOCASE').get(username);
+      const cleanUsername = username.trim();
+      const user = db.prepare('SELECT * FROM users WHERE username = ? COLLATE NOCASE').get(cleanUsername);
       if (!user) {
         return sendJSON(res, 401, { error: 'Invalid username or password' });
       }
@@ -336,7 +337,7 @@ const server = http.createServer(async (req, res) => {
           return sendJSON(res, 400, { error: 'Password must be at least 6 characters' });
         }
 
-        const driver = db.prepare('SELECT id, full_name FROM users WHERE id = ? AND role = "driver"').get(driverId);
+        const driver = db.prepare("SELECT id, full_name FROM users WHERE id = ? AND role = 'driver'").get(driverId);
         if (!driver) {
           return sendJSON(res, 404, { error: 'Driver not found' });
         }
@@ -573,7 +574,7 @@ const server = http.createServer(async (req, res) => {
 
       // 1. Vehicles List for Dropdown
       if (pathname === '/api/driver/vehicles' && method === 'GET') {
-        const vehicles = db.prepare('SELECT registration, make_model, vehicle_type FROM vehicles WHERE status = "Active" ORDER BY registration ASC').all();
+        const vehicles = db.prepare("SELECT registration, make_model, vehicle_type FROM vehicles WHERE status = 'Active' ORDER BY registration ASC").all();
         return sendJSON(res, 200, { vehicles, assignedVehicle: user.assignedVehicle });
       }
 
